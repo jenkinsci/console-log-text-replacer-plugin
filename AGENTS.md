@@ -4,7 +4,8 @@ This Jenkins plugin applies configurable text replacements to build console outp
 
 ## Build and verification
 
-- Run `mvn test` from the repository root to compile the plugin and run the Maven test phase. The repository currently has no plugin-specific tests.
+- Run `mvn test` from the repository root to compile the plugin and run the console filter tests.
+- The test build works with Maven 3.8.8 and JDK 11. Maven 3.9.9 selects an AntRun version that rejects the inherited `tasks` configuration.
 - Run `mvn package` to build the HPI in `target/`.
 - To verify behavior in Jenkins, enable **Console Log Text Replacer** on a Freestyle job, set **Configuration File** to a JSON file readable by the Jenkins controller, and run a build that emits matching and nonmatching lines.
 
