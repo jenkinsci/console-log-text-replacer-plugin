@@ -6,7 +6,7 @@
     <parent>
         <groupId>org.jenkins-ci.plugins</groupId>
         <artifactId>plugin</artifactId>
-        <version>3.50</version>
+        <version>4.88</version>
         <relativePath/>
     </parent>
     <groupId>com.tzachsolomon.jenkins.plugins</groupId>
@@ -15,22 +15,12 @@
     <packaging>hpi</packaging>
 
     <properties>
-        <!-- Baseline Jenkins version you use to build the plugin. Users must have this version or newer to run. -->
-        <jenkins.version>2.164.3</jenkins.version>
-        <!-- Java Level to use. Java 7 required when using core >= 1.612 -->
-        <java.level>8</java.level>
-        <!-- Jenkins Test Harness version you use to test the plugin. -->
-        <!-- For Jenkins version >= 1.580.1 use JTH 2.x or higher. -->
-        <!-- Other properties you may want to use:
-        <jenkins-test-harness.version>2.13</jenkins-test-harness.version>
-             ~ hpi-plugin.version: The HPI Maven Plugin version used by the plugin..
-             ~ stapler-plugin.version: The Stapler Maven plugin version required by the plugin.
-        -->
+        <jenkins.version>2.426.3</jenkins.version>
+        <maven.compiler.release>11</maven.compiler.release>
     </properties>
 
     <name>ConsoleLogTextReplacer</name>
-    <description>Enables replace/hide text written to the console log</description>
-    <url>https://wiki.jenkins-ci.org/display/JENKINS/Console+Log+Text+Replacer+Plugin</url>
+    <url>https://github.com/jenkinsci/console-log-text-replacer-plugin</url>
 
     <!-- The default licence for Jenkins OSS Plugins is MIT. Substitute for the applicable one if needed. -->
 
@@ -49,13 +39,12 @@
             <email>tzach.solomon@gmail.com</email>
         </developer>
     </developers>
-    <!-- Assuming you want to host on @jenkinsci:
     <scm>
-      <connection>scm:git:git://github.com/jenkinsci/console-log-text-replacer-plugin.git</connection>
-      <developerConnection>scm:git:git@github.com:jenkinsci/console-log-text-replacer-plugin.git</developerConnection>
-      <url>http://github.com/jenkinsci/console-log-text-replacer-plugin</url>
+        <connection>scm:git:https://github.com/jenkinsci/console-log-text-replacer-plugin.git</connection>
+        <developerConnection>scm:git:git@github.com:jenkinsci/console-log-text-replacer-plugin.git</developerConnection>
+        <url>https://github.com/jenkinsci/console-log-text-replacer-plugin</url>
+        <tag>HEAD</tag>
     </scm>
-     -->
     <repositories>
         <repository>
             <id>repo.jenkins-ci.org</id>
