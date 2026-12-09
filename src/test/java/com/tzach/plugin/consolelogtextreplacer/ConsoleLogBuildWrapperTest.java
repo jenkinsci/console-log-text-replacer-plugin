@@ -4,6 +4,7 @@ import hudson.Launcher;
 import hudson.model.AbstractBuild;
 import hudson.model.BuildListener;
 import hudson.model.FreeStyleProject;
+import hudson.model.Result;
 import org.junit.Rule;
 import org.junit.Test;
 import org.jvnet.hudson.test.JenkinsRule;
@@ -18,6 +19,24 @@ import static org.junit.Assert.assertEquals;
 public class ConsoleLogBuildWrapperTest {
     @Rule
     public JenkinsRule jenkins = new JenkinsRule();
+
+    @Test
+    public void reportsMissingConfigurationBeforeRunningBuildSteps() throws Exception {
+        Path config = jenkins.jenkins.getRootDir().toPath().resolve("missing.json");
+        FreeStyleProject project = jenkins.createFreeStyleProject();
+        project.getBuildWrappersList().add(new ConsoleLogFormatterSimpleBuildWrapper(config.toString()));
+        project.getBuildersList().add(new TestBuilder() {
+            @Override
+            public boolean perform(AbstractBuild<?, ?> build, Launcher launcher, BuildListener listener) {
+                listener.getLogger().println("unexpected build output");
+                return true;
+            }
+        });
+
+        var build = jenkins.assertBuildStatus(Result.FAILURE, project.scheduleBuild2(0));
+        jenkins.assertLogContains("Console Log Text Replacer: Cannot open the configuration file.", build);
+        jenkins.assertLogNotContains("unexpected build output", build);
+    }
 
     @Test
     public void preservesJobConfigurationAndRewritesBuildOutput() throws Exception {

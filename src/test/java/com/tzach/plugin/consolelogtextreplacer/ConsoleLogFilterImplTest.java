@@ -14,6 +14,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 
 public class ConsoleLogFilterImplTest {
     @Rule
@@ -45,13 +46,18 @@ public class ConsoleLogFilterImplTest {
     }
 
     @Test
-    public void skipsRulesWithMissingFields() throws Exception {
-        String configPath = writeConfiguration("{\"entries\":["
-                + "{\"text\":\"keep\"},"
-                + "{\"replaceto\":\"ignore\"},"
-                + "{\"text\":\"change\",\"replaceto\":\"changed\"}]}");
+    public void passesThroughOutputWithoutAConfiguredPath() throws Exception {
+        assertEquals("untouched\n", filter(null, "untouched\n"));
+        assertEquals("untouched\n", filter(" ", "untouched\n"));
+    }
 
-        assertEquals("keep changed\n", filter(configPath, "keep change\n"));
+    @Test
+    public void rejectsInvalidRulesAndMalformedJson() throws Exception {
+        for (String json : new String[] {"", "{}", "{\"entries\":null}", "{\"entries\":[null]}",
+                "{\"entries\":[{\"text\":\"keep\"}]}", "{entries:[]}", "{\"entries\":[]}{}"}) {
+            String configPath = writeConfiguration(json);
+            assertThrows(IOException.class, () -> filter(configPath, "untouched\n"));
+        }
     }
 
     private String writeConfiguration(String json) throws IOException {

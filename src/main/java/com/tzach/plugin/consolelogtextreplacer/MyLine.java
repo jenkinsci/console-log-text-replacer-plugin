@@ -23,20 +23,9 @@ public class MyLine extends LineTransformationOutputStream {
     @Override
     protected void eol(byte[] bytes, int len) throws IOException {
         String line = new String(bytes, 0, len);
-
-        if (configurationFile == null) {
-            return;
-        } else {
-            for (ConfigurationFileEntry configurationFileEntry : configurationFile.entries) {
-                if (configurationFileEntry.text == null || configurationFileEntry.replaceto == null) {
-
-                } else {
-                    line = line.replace(configurationFileEntry.text, configurationFileEntry.replaceto);
-                }
-            }
+        for (ConfigurationFileEntry entry : configurationFile.entries) {
+            line = line.replace(entry.text, entry.replaceto);
         }
-
         logger.write(line.getBytes());
-
     }
 }

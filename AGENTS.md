@@ -13,7 +13,7 @@ This Jenkins plugin applies configurable text replacements to build console outp
 
 - `src/main/java/com/tzach/plugin/consolelogtextreplacer/` contains the plugin implementation.
 - `ConsoleLogFormatterSimpleBuildWrapper` binds the per-job `configfile` setting, validates it in the Jenkins form, and creates the console log filter.
-- `ConsoleLogFilterImpl` loads the JSON with Gson and wraps the logger output stream in `MyLine`.
+- `ConfigurationFile` loads and validates the JSON for the form and the console filter. `ConsoleLogFilterImpl` wraps the logger output stream in `MyLine` when valid rules are present.
 - `ConfigurationFile` and `ConfigurationFileEntry` define the JSON structure. `MyLine` applies the rules and writes the resulting bytes to the logger.
 - The matching package under `src/main/resources/` contains the Jelly configuration form and its help text, under `ConsoleLogFormatterSimpleBuildWrapper/`.
 
@@ -29,5 +29,5 @@ This Jenkins plugin applies configurable text replacements to build console outp
 
 - Each rule replaces literal text within one line. Rules run in JSON array order, so a later rule can match the output of an earlier rule. An empty `replaceto` removes the matched text.
 - Preserve the persisted Jenkins field name `configfile` and the JSON keys `entries`, `text`, and `replaceto` when maintaining compatibility with existing jobs.
-- Form validation and runtime loading are separate code paths. When changing the config format or handling of invalid input, check both paths and keep the help example in sync.
-- The current filter drops output when the parsed configuration is null, including after an I/O failure opening the file. The line transformation currently uses the JVM default charset in both directions. Check these cases when modifying logger behavior.
+- A blank configuration path or an empty rules array passes output through. A configured file that cannot be read or validated fails the build during logger setup and writes a diagnostic to the build log.
+- The line transformation uses the JVM default charset in both directions. Check encoding when modifying logger behavior.
