@@ -11,10 +11,11 @@
     </parent>
     <groupId>com.tzachsolomon.jenkins.plugins</groupId>
     <artifactId>console-log-text-replacer</artifactId>
-    <version>2.0-SNAPSHOT</version>
+    <version>${changelist}</version>
     <packaging>hpi</packaging>
 
     <properties>
+        <changelist>999999-SNAPSHOT</changelist>
         <jenkins.version>2.426.3</jenkins.version>
         <maven.compiler.release>11</maven.compiler.release>
     </properties>
