@@ -1,0 +1,9 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core" xmlns:f="/lib/form">
+    <f:section title="Console Log Text Replacer">
+        <f:entry title="Text to mask in Pipeline logs" field="maskedText"
+                 description="Enter one literal word or phrase per line. Matching text in Pipeline console output is replaced with ****. Leave blank to disable this list.">
+            <f:textarea />
+        </f:entry>
+    </f:section>
+</j:jelly>
