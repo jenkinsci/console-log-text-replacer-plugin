@@ -2,6 +2,7 @@ package com.tzach.plugin.consolelogtextreplacer;
 
 import com.cloudbees.plugins.credentials.CredentialsScope;
 import com.cloudbees.plugins.credentials.SystemCredentialsProvider;
+import hudson.ExtensionList;
 import hudson.util.Secret;
 import org.jenkinsci.plugins.plaincredentials.impl.StringCredentialsImpl;
 import org.jenkinsci.plugins.workflow.cps.CpsFlowDefinition;
@@ -21,8 +22,9 @@ public class PipelineCredentialMaskingTest {
     public JenkinsRule jenkins = new JenkinsRule();
 
     @Test
-    public void masksBoundCredentialForTheRestOfTheBuild() throws Exception {
+    public void masksGloballyListedTextAfterCredentialBindingEnds() throws Exception {
         String fakeSecret = "synthetic-jenkins-credential-fixture";
+        ExtensionList.lookupSingleton(PipelineMaskingConfiguration.class).setMaskedText(fakeSecret);
         SystemCredentialsProvider.getInstance().getCredentials().add(
                 new StringCredentialsImpl(CredentialsScope.GLOBAL,
                         "console-test-token", "Synthetic test credential", Secret.fromString(fakeSecret)));

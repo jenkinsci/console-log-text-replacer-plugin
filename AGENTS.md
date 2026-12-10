@@ -2,12 +2,22 @@
 
 This Jenkins plugin applies configurable text replacements to build console output. It is packaged as a Maven HPI. The POM targets Java 11 bytecode and Jenkins 2.426.3.
 
+## Implementation and testing scope
+
+- Implement, prototype, and test features using changes confined to this plugin repository and the APIs available in unmodified, released Jenkins core and dependency plugins.
+- Do not patch Jenkins core, other plugins, or shared infrastructure to make this plugin work or to prove that a proposed feature works. This applies to temporary checkouts, local dependency builds, and test-only patches.
+- Inspect external source code and use unmodified dependencies, test fixtures defined in this repository, and isolated Jenkins instances as needed. If the released APIs cannot support the requested behavior, report the limitation and propose an approach that stays within this plugin.
+
 ## Build and verification
 
 - Run `mvn test` from the repository root to run the console filter tests and the Jenkins Test Harness Freestyle test. Use Maven 3.9.9 and JDK 11 to reproduce the baseline build.
 - Run `mvn package` to build the HPI in `target/`.
 - Before release, install the same HPI on Jenkins 2.426.3 with Java 11 and on current LTS with its supported Java runtime.
 - To verify behavior in Jenkins, enable **Console Log Text Replacer** on a Freestyle job, set **Configuration File** to a JSON file readable by the Jenkins controller, and run a build that emits matching and nonmatching lines.
+
+## Changelog
+
+- Every change included in a published release must be recorded in `CHANGELOG.md` before publication. Update it with the code change and check it against the release diff before triggering CD.
 
 ## Code map
 
