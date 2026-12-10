@@ -1,0 +1,22 @@
+name: cd
+on:
+  workflow_dispatch:
+    inputs:
+      validate_only:
+        type: boolean
+        description: Draft release notes and skip publishing
+        default: true
+
+permissions:
+  checks: read
+  contents: write
+
+jobs:
+  maven-cd:
+    if: github.ref == 'refs/heads/master'
+    uses: jenkins-infra/github-reusable-workflows/.github/workflows/maven-cd.yml@c2470861b1ad94810dc0d207b011e0b57bb91bbb # v1
+    with:
+      validate_only: ${{ inputs.validate_only && 'true' || 'false' }}
+    secrets:
+      MAVEN_USERNAME: ${{ secrets.MAVEN_USERNAME }}
+      MAVEN_TOKEN: ${{ secrets.MAVEN_TOKEN }}
