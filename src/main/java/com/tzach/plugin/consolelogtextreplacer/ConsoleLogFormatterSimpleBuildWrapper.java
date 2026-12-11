@@ -61,22 +61,7 @@ public class ConsoleLogFormatterSimpleBuildWrapper extends SimpleBuildWrapper {
     public static final class DescriptorImpl extends BuildWrapperDescriptor {
 
         public FormValidation doCheckInlineRules(@QueryParameter String value) {
-            if (ConfigurationFile.isUnconfigured(value)) {
-                return FormValidation.ok();
-            }
-            try {
-                return validateEntries(ConfigurationFile.parse(value));
-            } catch (IOException e) {
-                return FormValidation.error(e.getMessage());
-            }
-        }
-
-        private FormValidation validateEntries(ConfigurationFile configuration) {
-            int count = configuration.entries.size();
-            if (count == 0) {
-                return FormValidation.warning("The configuration contains no replacement entries.");
-            }
-            return FormValidation.ok("Valid configuration. Found " + count + " entries");
+            return ConfigurationFile.validateInlineRules(value);
         }
 
         @Override

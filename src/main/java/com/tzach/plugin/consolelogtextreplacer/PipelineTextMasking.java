@@ -11,7 +11,6 @@ import org.jenkinsci.plugins.workflow.log.TaskListenerDecorator;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.Charset;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 @Extension
@@ -40,22 +39,29 @@ public class PipelineTextMasking implements TaskListenerDecorator.Factory {
 
         @Override
         public OutputStream decorate(OutputStream logger) {
-            Pattern pattern = ExtensionList.lookupSingleton(PipelineMaskingConfiguration.class).maskingPattern();
-            if (pattern == null) {
-                return logger;
-            }
-            Charset charset = Charset.forName(charsetName);
-            return new LineTransformationOutputStream.Delegating(logger) {
-                @Override
-                protected void eol(byte[] bytes, int length) throws IOException {
-                    Matcher matcher = pattern.matcher(new String(bytes, 0, length, charset));
-                    if (matcher.find()) {
-                        out.write(matcher.replaceAll("****").getBytes(charset));
-                    } else {
-                        out.write(bytes, 0, length);
-                    }
-                }
-            };
+            return decorateOutput(logger, Charset.forName(charsetName), null);
         }
+    }
+
+    static OutputStream decorateOutput(OutputStream logger, Charset charset, ConfigurationFile rules) {
+        Pattern pattern = ExtensionList.lookupSingleton(PipelineMaskingConfiguration.class).maskingPattern();
+        if (pattern == null && rules == null) {
+            return logger;
+        }
+        return new LineTransformationOutputStream.Delegating(logger) {
+            @Override
+            protected void eol(byte[] bytes, int length) throws IOException {
+                String original = new String(bytes, 0, length, charset);
+                String output = rules == null ? original : rules.replace(original);
+                if (pattern != null) {
+                    output = pattern.matcher(output).replaceAll("****");
+                }
+                if (output.equals(original)) {
+                    out.write(bytes, 0, length);
+                } else {
+                    out.write(output.getBytes(charset));
+                }
+            }
+        };
     }
 }

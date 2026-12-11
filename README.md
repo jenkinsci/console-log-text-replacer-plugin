@@ -1,6 +1,6 @@
 # Console Log Text Replacer
 
-Console Log Text Replacer changes text as Jenkins writes it to the build console. Use it to hide known values in Pipeline logs or to replace and remove text in Freestyle jobs.
+Console Log Text Replacer changes text as Jenkins writes it to the build console. Use it to hide known values in Pipeline logs or to replace and remove text in individual Pipeline and Freestyle jobs.
 
 ## Mask text in Pipeline logs
 
@@ -13,6 +13,10 @@ Console Log Text Replacer changes text as Jenkins writes it to the build console
    ```
 
 Jenkins displays `Connecting to internal.example.test` as `Connecting to ****`. The list applies to new console output from existing Pipelines without any Jenkinsfile changes. Matches are literal and case-sensitive. Clear the list to turn off this filter.
+
+## Replace text in a Pipeline job
+
+Open the Pipeline job’s **Configure** page and find **Inline JSON Rules** under **General**. Paste the same JSON shown below and save. The rules apply to that job, and the global Pipeline masking list remains active. Existing Jenkinsfiles work with these settings as written.
 
 ## Replace text in a Freestyle job
 

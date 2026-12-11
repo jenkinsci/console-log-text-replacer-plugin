@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Pipeline jobs can now configure per-job **Inline JSON Rules** without editing their Jenkinsfiles. Global Pipeline masking still applies.
+
+## 24.v224cd6df838c
+
 - **Breaking change** — Freestyle jobs use inline JSON only. Migrate jobs by copying the old rules file contents into **Inline JSON Rules**. Jobs configured only with a file path fail at build start with a migration message.
 
 ## 22.v7959e4c5a_51b_

@@ -22,6 +22,24 @@ public class PipelineCredentialMaskingTest {
     public JenkinsRule jenkins = new JenkinsRule();
 
     @Test
+    public void appliesInlineRulesAfterScopedCredentialMasking() throws Exception {
+        String fakeSecret = "synthetic-scoped-only";
+        SystemCredentialsProvider.getInstance().getCredentials().add(
+                new StringCredentialsImpl(CredentialsScope.GLOBAL, "scoped-token",
+                        "Synthetic test credential", Secret.fromString(fakeSecret)));
+        WorkflowJob pipeline = jenkins.createProject(WorkflowJob.class);
+        pipeline.addProperty(new PipelineInlineRules(
+                "{\"entries\":[{\"text\":\"synthetic\",\"replaceto\":\"rewritten\"}]}"));
+        pipeline.setDefinition(new CpsFlowDefinition(
+                "withCredentials([string(credentialsId: 'scoped-token', variable: 'TOKEN')]) {\n"
+                + "    echo('bound=' + env.TOKEN + ' synthetic')\n"
+                + "}\n", true));
+        WorkflowRun build = jenkins.buildAndAssertSuccess(pipeline);
+        jenkins.assertLogContains("bound=**** rewritten", build);
+        jenkins.assertLogNotContains("rewritten-scoped-only", build);
+    }
+
+    @Test
     public void masksGloballyListedTextAfterCredentialBindingEnds() throws Exception {
         String fakeSecret = "synthetic-jenkins-credential-fixture";
         ExtensionList.lookupSingleton(PipelineMaskingConfiguration.class).setMaskedText(fakeSecret);
@@ -30,6 +48,8 @@ public class PipelineCredentialMaskingTest {
                         "console-test-token", "Synthetic test credential", Secret.fromString(fakeSecret)));
 
         WorkflowJob pipeline = jenkins.createProject(WorkflowJob.class);
+        pipeline.addProperty(new PipelineInlineRules(
+                "{\"entries\":[{\"text\":\"synthetic\",\"replaceto\":\"rewritten\"}]}"));
         pipeline.setDefinition(new CpsFlowDefinition(
                 "def logArguments(String operation, String value) {\n"
                 + "    echo(operation + ' param1=' + value)\n"
