@@ -39,5 +39,6 @@ This Jenkins plugin applies configurable text replacements to build console outp
 
 - Each rule replaces literal text within one line. Rules run in JSON array order, so a later rule can match the output of an earlier rule. An empty `replaceto` removes the matched text.
 - Preserve the persisted Jenkins field name `configfile` and the JSON keys `entries`, `text`, and `replaceto` when maintaining compatibility with existing jobs.
-- A blank configuration path or an empty rules array passes output through. A configured file that cannot be read or validated fails the build during logger setup and writes a diagnostic to the build log.
+- Freestyle jobs can store rules in the `inlineRules` field. Nonblank inline JSON takes precedence over the file path. Both sources use the same JSON format.
+- Blank rule sources or an empty rules array pass output through. Invalid selected rules or an unreadable selected file fail the build during logger setup and write a diagnostic to the build log.
 - The line transformation uses the JVM default charset in both directions. Check encoding when modifying logger behavior.

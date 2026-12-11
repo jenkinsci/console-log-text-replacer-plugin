@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Freestyle jobs can now paste JSON rules directly into **Inline JSON Rules**. Existing **Configuration File** paths still work when the inline field is blank.
+
 ## 16.v54ef6329b_488
 
 - Added a controller-wide list of literal words and phrases to mask in Pipeline console output. Configure it under **Manage Jenkins → Security → Console Log Text Replacer**. Matches are case-sensitive and replaced with `****`. Existing Pipelines use the list without Jenkinsfile changes.

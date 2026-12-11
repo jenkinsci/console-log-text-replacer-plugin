@@ -13,10 +13,12 @@ import hudson.tasks.BuildWrapperDescriptor;
 import hudson.util.FormValidation;
 import jenkins.tasks.SimpleBuildWrapper;
 import org.kohsuke.stapler.DataBoundConstructor;
+import org.kohsuke.stapler.DataBoundSetter;
 import org.kohsuke.stapler.QueryParameter;
 
 import javax.annotation.Nonnull;
 import java.io.IOException;
+import java.io.StringReader;
 
 /**
  * @author tzach
@@ -25,6 +27,7 @@ import java.io.IOException;
 public class ConsoleLogFormatterSimpleBuildWrapper extends SimpleBuildWrapper {
 
     private final String configFile;
+    private String inlineRules;
 
     // This is a must, if not jenkins will fail when running
     @Override
@@ -44,6 +47,15 @@ public class ConsoleLogFormatterSimpleBuildWrapper extends SimpleBuildWrapper {
         return configFile;
     }
 
+    public String getInlineRules() {
+        return inlineRules;
+    }
+
+    @DataBoundSetter
+    public void setInlineRules(String inlineRules) {
+        this.inlineRules = inlineRules;
+    }
+
     // @Extension is a must
     // BuildWrapperDescriptor wraps the whole build process
     @Extension
@@ -54,14 +66,29 @@ public class ConsoleLogFormatterSimpleBuildWrapper extends SimpleBuildWrapper {
                 return FormValidation.ok();
             }
             try {
-                int count = ConfigurationFile.load(value).entries.size();
-                if (count == 0) {
-                    return FormValidation.warning("The configuration file contains no replacement entries.");
-                }
-                return FormValidation.ok("Valid configuration file. Found " + count + " entries");
+                return validateEntries(ConfigurationFile.load(value));
             } catch (IOException e) {
                 return FormValidation.error(e.getMessage());
             }
+        }
+
+        public FormValidation doCheckInlineRules(@QueryParameter String value) {
+            if (ConfigurationFile.isUnconfigured(value)) {
+                return FormValidation.ok();
+            }
+            try {
+                return validateEntries(ConfigurationFile.parse(new StringReader(value), "inline JSON"));
+            } catch (IOException e) {
+                return FormValidation.error(e.getMessage());
+            }
+        }
+
+        private FormValidation validateEntries(ConfigurationFile configuration) {
+            int count = configuration.entries.size();
+            if (count == 0) {
+                return FormValidation.warning("The configuration contains no replacement entries.");
+            }
+            return FormValidation.ok("Valid configuration. Found " + count + " entries");
         }
 
         @Override
@@ -78,7 +105,7 @@ public class ConsoleLogFormatterSimpleBuildWrapper extends SimpleBuildWrapper {
     // overriding in order to create our ConsoleLogFilterImpl
     @Override
     public ConsoleLogFilter createLoggerDecorator(@Nonnull Run<?, ?> build) {
-        return new ConsoleLogFilterImpl(this.configFile);
+        return new ConsoleLogFilterImpl(configFile, inlineRules);
     }
 
 }

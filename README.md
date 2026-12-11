@@ -1,11 +1,43 @@
 # Console Log Text Replacer
 
-The plugin allows replacing text written to the console.
-Can be used to hide text / re-format / support multi-languages
+Console Log Text Replacer changes text as Jenkins writes it to the build console. Use it to hide known values in Pipeline logs or to replace and remove text in Freestyle jobs.
 
-Leave **Configuration File** blank to pass console output through. If a configured file cannot be opened, parsed, or validated, the plugin fails the build before its steps run and reports the reason in the console.
+## Mask text in Pipeline logs
 
-To mask text in all Pipeline console logs, open **Manage Jenkins → Security → Console Log Text Replacer** and enter one literal word or phrase per line in **Text to mask in Pipeline logs**. Matches are case-sensitive and are replaced with `****`. Leave the list blank to disable this filter. The list applies to new console output and works with existing Pipelines.
+1. Open **Manage Jenkins → Security** and find **Console Log Text Replacer**.
+2. In **Text to mask in Pipeline logs**, enter one word or phrase per line, then save.
+
+   ```text
+   example-token
+   internal.example.test
+   ```
+
+Jenkins displays `Connecting to internal.example.test` as `Connecting to ****`. The list applies to new console output from existing Pipelines without any Jenkinsfile changes. Matches are literal and case-sensitive. Clear the list to turn off this filter.
+
+## Replace text in a Freestyle job
+
+1. Open the Freestyle job’s **Configure** page. Under **Build Environment**, enable **Console Log Text Replacer**.
+2. Paste rules like the example below into **Inline JSON Rules**.
+3. Save and run the job to see the replacements in **Console Output**.
+
+```json
+{
+  "entries": [
+    { "text": "hello", "replaceto": "shalom" },
+    { "text": "[DEBUG] ", "replaceto": "" }
+  ]
+}
+```
+
+With these rules, `[DEBUG] hello` becomes `shalom`. The plugin applies literal, case-sensitive replacements to each line in the order listed. An empty replacement removes the matched text.
+
+Inline rules are stored in the job configuration. Use example values when testing and keep live credentials out of inline rules.
+
+### Use a rules file instead
+
+Leave **Inline JSON Rules** blank and set **Configuration File** to an absolute path on the **Jenkins controller**, such as `/var/lib/jenkins/log-rules/release-job.json`. The Jenkins service account needs read access even when the build runs on an agent. For a containerized controller, mount the file into the controller container and enter the path inside the container.
+
+If both fields are filled in, Jenkins uses the inline rules. A job with only a file path continues to use that file. Leave both fields blank to pass the job’s console output through. If the selected rules are invalid or the selected file cannot be read, the build fails before its steps run and the console shows the reason.
 
 ## Compatibility and installation
 
