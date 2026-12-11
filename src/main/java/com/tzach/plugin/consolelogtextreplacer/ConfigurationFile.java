@@ -9,6 +9,7 @@ import com.google.gson.stream.JsonToken;
 
 import java.io.FileReader;
 import java.io.IOException;
+import java.io.Reader;
 import java.nio.charset.Charset;
 import java.util.Arrays;
 import java.util.List;
@@ -34,18 +35,22 @@ public class ConfigurationFile {
             throw new IOException("Cannot open the configuration file.", e);
         }
 
+        return parse(file, "configuration file");
+    }
+
+    static ConfigurationFile parse(Reader source, String description) throws IOException {
         JsonObject document;
-        try (JsonReader reader = new JsonReader(file)) {
+        try (JsonReader reader = new JsonReader(source)) {
             document = GSON.getAdapter(JsonObject.class).read(reader);
             if (reader.peek() != JsonToken.END_DOCUMENT) {
                 throw new IOException("Unexpected trailing JSON.");
             }
         } catch (IOException | IllegalStateException | JsonParseException e) {
-            throw new IOException("Cannot parse the configuration file.", e);
+            throw new IOException("Cannot parse the " + description + ".", e);
         }
         JsonElement rules = document == null ? null : document.get("entries");
         if (rules == null || !rules.isJsonArray()) {
-            throw new IOException("The configuration file must contain an entries array.");
+            throw new IOException("The " + description + " must contain an entries array.");
         }
         ConfigurationFileEntry[] entries;
         try {

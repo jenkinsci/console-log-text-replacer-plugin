@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Freestyle jobs can now paste JSON rules directly into **Inline JSON Rules**. Existing **Configuration File** paths still work when the inline field is blank.
 - Enabled automatic releases after a successful Jenkins build on `master` when the release draft contains qualifying changes. Manual validation remains available.
 
 ## 16.v54ef6329b_488

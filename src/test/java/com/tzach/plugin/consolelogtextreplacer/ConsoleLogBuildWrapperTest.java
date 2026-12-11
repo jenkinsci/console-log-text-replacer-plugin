@@ -17,6 +17,8 @@ import java.nio.file.Path;
 import static org.junit.Assert.assertEquals;
 
 public class ConsoleLogBuildWrapperTest {
+    private static final String RULES = "{\"entries\":[{\"text\":\"before\",\"replaceto\":\"after\"}]}";
+
     @Rule
     public JenkinsRule jenkins = new JenkinsRule();
 
@@ -41,8 +43,7 @@ public class ConsoleLogBuildWrapperTest {
     @Test
     public void preservesJobConfigurationAndRewritesBuildOutput() throws Exception {
         Path config = jenkins.jenkins.getRootDir().toPath().resolve("replacements.json");
-        Files.writeString(config, "{\"entries\":[{\"text\":\"before\",\"replaceto\":\"after\"}]}",
-                StandardCharsets.UTF_8);
+        Files.writeString(config, RULES, StandardCharsets.UTF_8);
 
         FreeStyleProject project = jenkins.createFreeStyleProject();
         project.getBuildWrappersList().add(new ConsoleLogFormatterSimpleBuildWrapper(config.toString()));
@@ -50,6 +51,41 @@ public class ConsoleLogBuildWrapperTest {
         assertEquals(config.toString(),
                 project.getBuildWrappersList().get(ConsoleLogFormatterSimpleBuildWrapper.class).getConfigfile());
 
+        addOutputStep(project);
+        jenkins.assertLogContains("value=after", jenkins.buildAndAssertSuccess(project));
+    }
+
+    @Test
+    public void savesInlineRulesAndUsesThemInsteadOfTheFile() throws Exception {
+        Path missing = jenkins.jenkins.getRootDir().toPath().resolve("missing.json");
+        FreeStyleProject project = jenkins.createFreeStyleProject();
+        ConsoleLogFormatterSimpleBuildWrapper wrapper = new ConsoleLogFormatterSimpleBuildWrapper(missing.toString());
+        wrapper.setInlineRules(RULES);
+        project.getBuildWrappersList().add(wrapper);
+        jenkins.configRoundtrip(project);
+        assertEquals(RULES, project.getBuildWrappersList().get(ConsoleLogFormatterSimpleBuildWrapper.class)
+                .getInlineRules());
+
+        addOutputStep(project);
+        jenkins.assertLogContains("value=after", jenkins.buildAndAssertSuccess(project));
+    }
+
+    @Test
+    public void reportsInvalidInlineRulesInsteadOfFallingBackToTheFile() throws Exception {
+        Path config = jenkins.jenkins.getRootDir().toPath().resolve("replacements.json");
+        Files.writeString(config, RULES, StandardCharsets.UTF_8);
+        FreeStyleProject project = jenkins.createFreeStyleProject();
+        ConsoleLogFormatterSimpleBuildWrapper wrapper = new ConsoleLogFormatterSimpleBuildWrapper(config.toString());
+        wrapper.setInlineRules("{");
+        project.getBuildWrappersList().add(wrapper);
+        addOutputStep(project);
+
+        var build = jenkins.assertBuildStatus(Result.FAILURE, project.scheduleBuild2(0));
+        jenkins.assertLogContains("Console Log Text Replacer: Cannot parse the inline JSON.", build);
+        jenkins.assertLogNotContains("value=before", build);
+    }
+
+    private void addOutputStep(FreeStyleProject project) throws Exception {
         project.getBuildersList().add(new TestBuilder() {
             @Override
             public boolean perform(AbstractBuild<?, ?> build, Launcher launcher, BuildListener listener) {
@@ -57,7 +93,5 @@ public class ConsoleLogBuildWrapperTest {
                 return true;
             }
         });
-
-        jenkins.assertLogContains("value=after", jenkins.buildAndAssertSuccess(project));
     }
 }
