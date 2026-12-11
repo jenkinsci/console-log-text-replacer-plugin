@@ -33,11 +33,11 @@ With these rules, `[DEBUG] hello` becomes `shalom`. The plugin applies literal, 
 
 Inline rules are stored in the job configuration. Use example values when testing and keep live credentials out of inline rules.
 
-### Use a rules file instead
+### Migrate a job that used a rules file
 
-Leave **Inline JSON Rules** blank and set **Configuration File** to an absolute path on the **Jenkins controller**, such as `/var/lib/jenkins/log-rules/release-job.json`. The Jenkins service account needs read access even when the build runs on an agent. For a containerized controller, mount the file into the controller container and enter the path inside the container.
+Copy the JSON from the old file into **Inline JSON Rules** and save the job. The JSON format is the same. Until you migrate, a job configured only with a file path fails before running build steps and prints a migration message.
 
-If both fields are filled in, Jenkins uses the inline rules. A job with only a file path continues to use that file. Leave both fields blank to pass the job’s console output through. If the selected rules are invalid or the selected file cannot be read, the build fails before its steps run and the console shows the reason.
+For jobs with no previous file configuration, leave **Inline JSON Rules** blank to pass console output through. Invalid inline rules fail the build before its steps run and the console shows the reason.
 
 ## Compatibility and installation
 

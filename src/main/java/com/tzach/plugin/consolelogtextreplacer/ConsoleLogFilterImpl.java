@@ -5,36 +5,36 @@ import hudson.model.AbstractBuild;
 
 import java.io.IOException;
 import java.io.OutputStream;
-import java.io.StringReader;
 import java.nio.charset.Charset;
 
 public class ConsoleLogFilterImpl extends ConsoleLogFilter {
     static final String ERROR_PREFIX = "Console Log Text Replacer: ";
 
-    private final String configPath;
+    private final String legacyConfigPath;
     private final String inlineRules;
 
-    public ConsoleLogFilterImpl(String configPath) {
-        this(configPath, null);
+    public ConsoleLogFilterImpl(String legacyConfigPath) {
+        this(legacyConfigPath, null);
     }
 
-    ConsoleLogFilterImpl(String configPath, String inlineRules) {
-        this.configPath = configPath;
+    ConsoleLogFilterImpl(String legacyConfigPath, String inlineRules) {
+        this.legacyConfigPath = legacyConfigPath;
         this.inlineRules = inlineRules;
     }
 
     @Override
     public OutputStream decorateLogger(AbstractBuild build, OutputStream outputStream) throws IOException {
         boolean useInlineRules = !ConfigurationFile.isUnconfigured(inlineRules);
-        if (!useInlineRules && ConfigurationFile.isUnconfigured(configPath)) {
+        if (!useInlineRules && ConfigurationFile.isUnconfigured(legacyConfigPath)) {
             return outputStream;
         }
 
         ConfigurationFile config;
         try {
-            config = useInlineRules
-                    ? ConfigurationFile.parse(new StringReader(inlineRules), "inline JSON")
-                    : ConfigurationFile.load(configPath);
+            if (!useInlineRules) {
+                throw new IOException("File-based rules are no longer supported. Paste the rules into Inline JSON Rules.");
+            }
+            config = ConfigurationFile.parse(inlineRules);
         } catch (IOException e) {
             // Jenkins has not created a build listener yet, so write the diagnostic here.
             String message = ERROR_PREFIX + e.getMessage();

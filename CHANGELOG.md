@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Breaking change** — Freestyle jobs use inline JSON only. Migrate jobs by copying the old rules file contents into **Inline JSON Rules**. Jobs configured only with a file path fail at build start with a migration message.
+
+## 22.v7959e4c5a_51b_
+
 - Freestyle jobs can now paste JSON rules directly into **Inline JSON Rules**. Existing **Configuration File** paths still work when the inline field is blank.
 - Enabled automatic releases after a successful Jenkins build on `master` when the release draft contains qualifying changes. Manual validation remains available.
 

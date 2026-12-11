@@ -12,11 +12,17 @@
       When submitted, it will be passed to the corresponding constructor parameter.
     -->
     <f:entry title="Inline JSON Rules" field="inlineRules"
-             description="Paste a JSON object with an entries array. When filled in, this field takes precedence over Configuration File.">
+             description="Paste a JSON object with an entries array.">
         <f:textarea />
     </f:entry>
-    <f:entry title="Configuration File" field="configfile"
-             description="Optional path to a JSON rules file on the Jenkins controller. Used when Inline JSON Rules is blank.">
-        <f:textbox />
-    </f:entry>
+    <j:if test="${!empty(instance.configfile)}">
+        <f:invisibleEntry>
+            <input type="hidden" name="_.configfile" value="${instance.configfile}" />
+        </f:invisibleEntry>
+        <j:if test="${empty(instance.inlineRules)}">
+            <f:entry title="Migrate file-based rules">
+                Paste the contents of the former configuration file into Inline JSON Rules.
+            </f:entry>
+        </j:if>
+    </j:if>
 </j:jelly>
