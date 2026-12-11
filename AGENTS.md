@@ -10,6 +10,8 @@ This Jenkins plugin applies configurable text replacements to build console outp
 
 ## Build and verification
 
+- Consult the user and get their approval before changing or removing any existing test. Add new tests independently when expanding coverage.
+
 - Run `mvn test` from the repository root to run the console filter tests and the Jenkins Test Harness Freestyle test. Use Maven 3.9.9 and JDK 11 to reproduce the baseline build.
 - Run `mvn package` to build the HPI in `target/`.
 - Before release, install the same HPI on Jenkins 2.426.3 with Java 11 and on current LTS with its supported Java runtime.
