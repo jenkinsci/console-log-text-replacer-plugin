@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;
+import hudson.util.FormValidation;
 
 import java.io.IOException;
 import java.io.StringReader;
@@ -23,6 +24,28 @@ public class ConfigurationFile {
 
     static boolean isUnconfigured(String path) {
         return path == null || path.isBlank();
+    }
+
+    String replace(String line) {
+        for (ConfigurationFileEntry entry : entries) {
+            line = line.replace(entry.text, entry.replaceto);
+        }
+        return line;
+    }
+
+    static FormValidation validateInlineRules(String value) {
+        if (isUnconfigured(value)) {
+            return FormValidation.ok();
+        }
+        try {
+            int count = parse(value).entries.size();
+            if (count == 0) {
+                return FormValidation.warning("The configuration contains no replacement entries.");
+            }
+            return FormValidation.ok("Valid configuration. Found " + count + " entries");
+        } catch (IOException e) {
+            return FormValidation.error(e.getMessage());
+        }
     }
 
     static ConfigurationFile parse(String inlineRules) throws IOException {

@@ -40,4 +40,5 @@ This Jenkins plugin applies configurable text replacements to build console outp
 - Each rule replaces literal text within one line. Rules run in JSON array order, so a later rule can match the output of an earlier rule. An empty `replaceto` removes the matched text.
 - Preserve the JSON keys `entries`, `text`, and `replaceto`. Retain the persisted `configfile` value only to detect jobs that still need migration, including after resaving those jobs.
 - Freestyle jobs use inline JSON rules. Blank inline rules pass output through for jobs without a legacy path. Jobs with a legacy path and blank inline rules, or with invalid inline rules, fail during logger setup and write a diagnostic to the build log.
-- The line transformation uses the JVM default charset in both directions. Check encoding when modifying logger behavior.
+- Pipeline inline rules are a per-job property. Preserve scoped credential masking before applying replacements and apply global Pipeline masking to the replacement output.
+- Freestyle replacements use the JVM default charset. Pipeline filters use the build charset. Check encoding when modifying logger behavior.
