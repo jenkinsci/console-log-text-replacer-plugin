@@ -18,7 +18,6 @@ import org.kohsuke.stapler.QueryParameter;
 
 import javax.annotation.Nonnull;
 import java.io.IOException;
-import java.io.StringReader;
 
 /**
  * @author tzach
@@ -61,23 +60,12 @@ public class ConsoleLogFormatterSimpleBuildWrapper extends SimpleBuildWrapper {
     @Extension
     public static final class DescriptorImpl extends BuildWrapperDescriptor {
 
-        public FormValidation doCheckConfigfile(@QueryParameter String value) {
-            if (ConfigurationFile.isUnconfigured(value)) {
-                return FormValidation.ok();
-            }
-            try {
-                return validateEntries(ConfigurationFile.load(value));
-            } catch (IOException e) {
-                return FormValidation.error(e.getMessage());
-            }
-        }
-
         public FormValidation doCheckInlineRules(@QueryParameter String value) {
             if (ConfigurationFile.isUnconfigured(value)) {
                 return FormValidation.ok();
             }
             try {
-                return validateEntries(ConfigurationFile.parse(new StringReader(value), "inline JSON"));
+                return validateEntries(ConfigurationFile.parse(value));
             } catch (IOException e) {
                 return FormValidation.error(e.getMessage());
             }

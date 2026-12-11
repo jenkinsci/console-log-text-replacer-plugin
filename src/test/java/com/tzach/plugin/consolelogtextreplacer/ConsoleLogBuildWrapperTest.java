@@ -23,36 +23,27 @@ public class ConsoleLogBuildWrapperTest {
     public JenkinsRule jenkins = new JenkinsRule();
 
     @Test
-    public void reportsMissingConfigurationBeforeRunningBuildSteps() throws Exception {
-        Path config = jenkins.jenkins.getRootDir().toPath().resolve("missing.json");
-        FreeStyleProject project = jenkins.createFreeStyleProject();
-        project.getBuildWrappersList().add(new ConsoleLogFormatterSimpleBuildWrapper(config.toString()));
-        project.getBuildersList().add(new TestBuilder() {
-            @Override
-            public boolean perform(AbstractBuild<?, ?> build, Launcher launcher, BuildListener listener) {
-                listener.getLogger().println("unexpected build output");
-                return true;
-            }
-        });
-
-        var build = jenkins.assertBuildStatus(Result.FAILURE, project.scheduleBuild2(0));
-        jenkins.assertLogContains("Console Log Text Replacer: Cannot open the configuration file.", build);
-        jenkins.assertLogNotContains("unexpected build output", build);
-    }
-
-    @Test
-    public void preservesJobConfigurationAndRewritesBuildOutput() throws Exception {
-        Path config = jenkins.jenkins.getRootDir().toPath().resolve("replacements.json");
+    public void fileOnlyJobStillRequiresMigrationAfterSaving() throws Exception {
+        Path config = jenkins.jenkins.getRootDir().toPath().resolve("old-rules.json");
         Files.writeString(config, RULES, StandardCharsets.UTF_8);
-
         FreeStyleProject project = jenkins.createFreeStyleProject();
         project.getBuildWrappersList().add(new ConsoleLogFormatterSimpleBuildWrapper(config.toString()));
         jenkins.configRoundtrip(project);
         assertEquals(config.toString(),
                 project.getBuildWrappersList().get(ConsoleLogFormatterSimpleBuildWrapper.class).getConfigfile());
-
         addOutputStep(project);
-        jenkins.assertLogContains("value=after", jenkins.buildAndAssertSuccess(project));
+
+        var build = jenkins.assertBuildStatus(Result.FAILURE, project.scheduleBuild2(0));
+        jenkins.assertLogContains("File-based rules are no longer supported. Paste the rules into Inline JSON Rules.", build);
+        jenkins.assertLogNotContains("value=before", build);
+    }
+
+    @Test
+    public void passesThroughOutputForAJobWithoutRules() throws Exception {
+        FreeStyleProject project = jenkins.createFreeStyleProject();
+        project.getBuildWrappersList().add(new ConsoleLogFormatterSimpleBuildWrapper(null));
+        addOutputStep(project);
+        jenkins.assertLogContains("value=before", jenkins.buildAndAssertSuccess(project));
     }
 
     @Test

@@ -7,10 +7,8 @@ import com.google.gson.JsonParseException;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;
 
-import java.io.FileReader;
 import java.io.IOException;
-import java.io.Reader;
-import java.nio.charset.Charset;
+import java.io.StringReader;
 import java.util.Arrays;
 import java.util.List;
 
@@ -27,30 +25,19 @@ public class ConfigurationFile {
         return path == null || path.isBlank();
     }
 
-    static ConfigurationFile load(String path) throws IOException {
-        FileReader file;
-        try {
-            file = new FileReader(path, Charset.defaultCharset());
-        } catch (IOException e) {
-            throw new IOException("Cannot open the configuration file.", e);
-        }
-
-        return parse(file, "configuration file");
-    }
-
-    static ConfigurationFile parse(Reader source, String description) throws IOException {
+    static ConfigurationFile parse(String inlineRules) throws IOException {
         JsonObject document;
-        try (JsonReader reader = new JsonReader(source)) {
+        try (JsonReader reader = new JsonReader(new StringReader(inlineRules))) {
             document = GSON.getAdapter(JsonObject.class).read(reader);
             if (reader.peek() != JsonToken.END_DOCUMENT) {
                 throw new IOException("Unexpected trailing JSON.");
             }
         } catch (IOException | IllegalStateException | JsonParseException e) {
-            throw new IOException("Cannot parse the " + description + ".", e);
+            throw new IOException("Cannot parse the inline JSON.", e);
         }
         JsonElement rules = document == null ? null : document.get("entries");
         if (rules == null || !rules.isJsonArray()) {
-            throw new IOException("The " + description + " must contain an entries array.");
+            throw new IOException("The inline JSON must contain an entries array.");
         }
         ConfigurationFileEntry[] entries;
         try {
