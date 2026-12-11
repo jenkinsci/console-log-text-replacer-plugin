@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Enabled automatic releases after a successful Jenkins build on `master` when the release draft contains qualifying changes. Manual validation remains available.
+
 ## 16.v54ef6329b_488
 
 - Added a controller-wide list of literal words and phrases to mask in Pipeline console output. Configure it under **Manage Jenkins → Security → Console Log Text Replacer**. Matches are case-sensitive and replaced with `****`. Existing Pipelines use the list without Jenkinsfile changes.
